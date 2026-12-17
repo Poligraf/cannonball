@@ -32,8 +32,8 @@ Quit: choose EXIT in the menu.
 
 PICTURE
 -------
-640x480 is the device's screen: the game fills it (4:3). On a 1280x720 screen the picture is scaled in whole
-steps (3x) and centred, with black borders. Change PANDORY_SCALE=integer|fit|stretch in the launcher
+640x480 is the device's screen: the picture is 2x (640x448), centred, with thin black bars above and below.
+On a 1280x720 screen it is 3x (960x672), centred. Change PANDORY_SCALE=integer|fit|stretch in the launcher
 (remove the # in front of "export PANDORY_SCALE" in cannonball.sh).
 The game's own menu still has its video and sound options.
 

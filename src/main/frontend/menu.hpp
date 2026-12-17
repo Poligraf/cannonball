@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <cstdint>   // std::int16_t (newer GCC no longer includes it through <vector>)
 #include <vector>
 #include "stdint.hpp"
 

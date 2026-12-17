@@ -14,6 +14,11 @@
 #ifdef PANDORY
 #include "pandory_scale.h"
 #endif
+#ifdef PANDORY_SCALING_TEST
+#include <stdio.h>
+#include <unistd.h>
+static bool pdx_test_window = false;   // host test: a window of exactly PANDORY_TEST_SIZE
+#endif
 #include "frontend/config.hpp"
 
 // Uncomment only for debugging purposes.
@@ -170,6 +175,17 @@ bool Render::init(int src_width, int src_height,
 	if (!RenderBase::sdl_screen_size())
 		return false;
 
+#ifdef PANDORY_SCALING_TEST
+	{   // Host test only (never for the device): pretend the screen is PANDORY_TEST_SIZE=WxH
+		int tw = 0, th = 0;
+		const char* ts = getenv("PANDORY_TEST_SIZE");
+		if (ts && sscanf(ts, "%dx%d", &tw, &th) == 2 && tw > 0 && th > 0)
+		{
+			scn_width = tw; scn_height = th; pdx_test_window = true;
+		}
+	}
+#endif
+
 #ifdef PANDORY
 	// Stretch is only right on a 4:3 screen (the 640x480 panel). On any other shape (1280x720...)
 	// fall back to the aspect-correct integer/fit path so the picture is not distorted.
@@ -198,6 +214,11 @@ bool Render::init(int src_width, int src_height,
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 
+#ifdef PANDORY_SCALING_TEST
+	if (pdx_test_window)
+		window = SDL_CreateWindow("Cannonball", 0, 0, scn_width, scn_height, SDL_WINDOW_OPENGL);
+	else
+#endif
 	window = SDL_CreateWindow("Cannonball", 0, 0, 0, 0, flags);
 
     glcontext = SDL_GL_CreateContext(window);
@@ -538,6 +559,33 @@ void Render::draw_frame(uint16_t* pixels)
     
     glDrawElements(GL_TRIANGLES, kIndexCount, GL_UNSIGNED_SHORT, 0); SHOW_ERROR
    
+#ifdef PANDORY_SCALING_TEST
+    {   // Host test only: PANDORY_TEST_SHOT=file.ppm PANDORY_TEST_FRAME=n -> write the whole window as PPM and exit
+        static int frame = 0;
+        const char* shot = getenv("PANDORY_TEST_SHOT");
+        const char* at   = getenv("PANDORY_TEST_FRAME");
+        if (shot && ++frame == (at ? atoi(at) : 120))
+        {
+            int w = scn_width, h = scn_height;
+            unsigned char* buf = new unsigned char[w * h * 4];
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+            FILE* f = fopen(shot, "wb");
+            if (f)
+            {
+                fprintf(f, "P6\n%d %d\n255\n", w, h);
+                for (int y = h - 1; y >= 0; y--)           // GL rows run bottom to top
+                    for (int x = 0; x < w; x++)
+                        fwrite(buf + (y * w + x) * 4, 1, 3, f);
+                fclose(f);
+            }
+            delete[] buf;
+            std::cerr << "screenshot: " << shot << " " << w << "x" << h << std::endl;
+            _exit(0);   // test only: skip the GL teardown
+        }
+    }
+#endif
+
     // We pageflip the SDL2 EGL context here
     SDL_GL_SwapWindow(window);
 }

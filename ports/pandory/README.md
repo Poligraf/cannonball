@@ -27,7 +27,7 @@ search the PC's `/usr/include`). Flags: `-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloa
 | `src/main/sdl2/input.cpp`, `frontend/config.cpp` | use the key table |
 | `src/main/sdl2/rendergles.cpp` | integer/fit/stretch scaling, the `display:` log line, stretch only on 4:3 screens |
 | `src/main/sdl2/renderbase.cpp` | `#include <cmath>` (GCC 6) |
-| `ports/pandory/config.xml` | Pandory defaults: stretched 4:3, 60 fps, original resolution, smooth, no vsync, 48000 Hz, cabinet keys |
+| `ports/pandory/config.xml` | Pandory defaults: aspect-correct full screen (mode 1, as the earlier device build), 60 fps, original resolution, smooth, no vsync, 48000 Hz, cabinet keys |
 
 ## Controls
 

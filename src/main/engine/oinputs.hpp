@@ -51,7 +51,11 @@ public:
     bool is_analog_r();
     bool is_analog_select();
 
+#ifdef PANDORY_SCALING_TEST
+public:    // host test only: the test reads input_brake
+#else
 private:
+#endif
     // ------------------------------------------------------------------------
     // Variables for port
     // ------------------------------------------------------------------------

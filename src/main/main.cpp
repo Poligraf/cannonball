@@ -64,8 +64,63 @@ static void quit_func(int code)
     exit(code);
 }
 
+#ifdef PANDORY_SCALING_TEST
+// Host test only (never for the device): PANDORY_TEST_KEYS="frame:scancode:d;frame:scancode:u;..." pushes real
+// SDL key events (cabinet scancodes) into the queue, one frame = one call of process_events().
+// PANDORY_TEST_TRACE=1 prints the game's state whenever it changes.
+#include <stdio.h>
+#include <stdlib.h>
+#include <vector>
+static void pandory_test_inject()
+{
+    struct Ev { int frame; int scancode; bool down; };
+    static std::vector<Ev> evs;
+    static bool parsed = false;
+    static int frame = 0;
+    if (!parsed)
+    {
+        parsed = true;
+        const char* k = getenv("PANDORY_TEST_KEYS");
+        while (k && *k)
+        {
+            int f, sc; char t;
+            if (sscanf(k, "%d:%d:%c", &f, &sc, &t) == 3) { Ev e = { f, sc, t == 'd' }; evs.push_back(e); }
+            const char* semi = strchr(k, ';');
+            k = semi ? semi + 1 : NULL;
+        }
+    }
+    for (size_t i = 0; i < evs.size(); i++)
+        if (evs[i].frame == frame)
+        {
+            SDL_Event e; memset(&e, 0, sizeof(e));
+            e.type = evs[i].down ? SDL_KEYDOWN : SDL_KEYUP;
+            e.key.state = evs[i].down ? SDL_PRESSED : SDL_RELEASED;
+            e.key.keysym.scancode = (SDL_Scancode) evs[i].scancode;
+            e.key.keysym.sym = SDL_GetKeyFromScancode((SDL_Scancode) evs[i].scancode);
+            SDL_PushEvent(&e);
+        }
+    if (getenv("PANDORY_TEST_TRACE"))
+    {
+        static int last_state = -1, last_acc = -1, last_brake = -1, last_steer = -9999, last_coin = -1, last_gear = -1;
+        int st = cannonball::state, acc = oinputs.input_acc, br = oinputs.input_brake, steer = oinputs.input_steering;
+        int coin = 0; for (int i = 0; i < 15; i++) if (input.keys[i]) coin |= (1 << i);   // bit i = Input::keys[i]
+        int gear = oinputs.gear ? 1 : 0;
+        if (st != last_state || acc != last_acc || br != last_brake || steer != last_steer || coin != last_coin || gear != last_gear)
+        {
+            printf("trace: frame %d state %d acc %d brake %d steer %d keys %04x gear %d\n", frame, st, acc, br, steer, coin, gear);
+            fflush(stdout);
+            last_state = st; last_acc = acc; last_brake = br; last_steer = steer; last_coin = coin; last_gear = gear;
+        }
+    }
+    frame++;
+}
+#endif
+
 static void process_events(void)
 {
+#ifdef PANDORY_SCALING_TEST
+    pandory_test_inject();
+#endif
     SDL_Event event;
 
     // Grab all events from the queue.

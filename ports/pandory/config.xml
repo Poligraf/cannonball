@@ -15,7 +15,7 @@
 </data>
 
 <!-- 
-    Video Settings (Pandory DX defaults: 4:3 stretched on the 640x480 screen, original resolution, smooth, 60 fps, no vsync wait)
+    Video Settings (Pandory DX defaults: aspect-correct full screen, original resolution, smooth, 60 fps, no vsync wait)
 -->
 <video>
     <!-- Set Screen Mode: 
@@ -24,7 +24,7 @@
          1 is full-screen
          2 is full-screen stretched, no borders. (Aspect ratio will be lost. Scanlines will be disabled.)
     -->
-    <mode>2</mode>
+    <mode>1</mode>
     <!-- 
         Windowed Mode Settings 
         Scale: Scale or zoom factor for window mode. 1 is original size. 
