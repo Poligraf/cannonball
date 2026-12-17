@@ -1,4 +1,5 @@
 #include "renderbase.hpp"
+#include <cmath>    // std::round (GCC 6 does not pull it in through <iostream>)
 #include <iostream>
 
 RenderBase::RenderBase()

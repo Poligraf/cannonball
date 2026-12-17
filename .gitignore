@@ -263,3 +263,11 @@ pip-log.txt
 # Mac crap
 .DS_Store
 old_version
+
+# Pandory DX port
+build/
+dist/
+*.orig
+*.rej
+__pycache__/
+controls.ini
