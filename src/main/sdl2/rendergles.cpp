@@ -7,9 +7,13 @@
 
 #include <iostream>
 #include <cstring>
+#include <cstdlib>
 #include <assert.h>
 
 #include "rendergles.hpp"
+#ifdef PANDORY
+#include "pandory_scale.h"
+#endif
 #include "frontend/config.hpp"
 
 // Uncomment only for debugging purposes.
@@ -166,6 +170,21 @@ bool Render::init(int src_width, int src_height,
 	if (!RenderBase::sdl_screen_size())
 		return false;
 
+#ifdef PANDORY
+	// Stretch is only right on a 4:3 screen (the 640x480 panel). On any other shape (1280x720...)
+	// fall back to the aspect-correct integer/fit path so the picture is not distorted.
+	const char* scale_override = getenv("PANDORY_SCALE");     // integer | fit | stretch
+	if (scale_override && !strcmp(scale_override, "stretch"))
+		video_mode = this->video_mode = video_settings_t::MODE_STRETCH;
+	else if (video_mode == video_settings_t::MODE_STRETCH)   // the parameter: it shadows the member below
+	{
+		int diff = scn_width * 3 - scn_height * 4;
+		if (diff < 0) diff = -diff;
+		if (diff * 20 > scn_height * 4)
+			video_mode = this->video_mode = video_settings_t::MODE_FULL;
+	}
+#endif
+
 	int flags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP;
 
     const int bpp = 32;
@@ -201,11 +220,32 @@ bool Render::init(int src_width, int src_height,
 	// Full Screen Mode
 	if (video_mode == video_settings_t::MODE_FULL)
 	{
+#ifdef PANDORY
+		// Pandory DX: integer scale when it gives a big enough picture (whole-pixel blocks,
+		// nearest filtering stays clean), else the fractional fit below.
+		// PANDORY_SCALE=fit forces the fit; PANDORY_SCALE=integer forces integer when n >= 1.
+		int n = pandory_scale_choice(scn_width, scn_height, src_width, src_height, getenv("PANDORY_SCALE"));
+		bool want_integer = (n >= 1);
+		if (want_integer)
+		{
+			dst_width  = src_width  * n;
+			dst_height = src_height * n;
+			std::cerr << "display: " << scn_width << "x" << scn_height << ", game " << src_width << "x" << src_height
+			          << ", integer " << n << "x (" << dst_width << "x" << dst_height << ")" << std::endl;
+		}
+		else
+#endif
+		{
 		// Calculate how much to scale screen from its original resolution
 		uint32_t w = (scn_width << 16) / src_width;
 		uint32_t h = (scn_height << 16) / src_height;
 		dst_width = (src_width * std::min(w, h)) >> 16;
 		dst_height = (src_height * std::min(w, h)) >> 16;
+#ifdef PANDORY
+		std::cerr << "display: " << scn_width << "x" << scn_height << ", game " << src_width << "x" << src_height
+		          << ", fit " << (std::min(w, h) / 65536.0) << "x (" << dst_width << "x" << dst_height << ")" << std::endl;
+#endif
+		}
 	}
 	// Stretch screen. Lose original proportions
 	else
