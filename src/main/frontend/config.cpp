@@ -8,6 +8,10 @@
     See license.txt for more details.
 ***************************************************************************/
 
+#ifdef PANDORY
+#include "sdl2/pandory_keys.h"
+#endif
+
 // see: http://www.boost.org/doc/libs/1_52_0/doc/html/boost_propertytree/tutorial.html
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
@@ -172,6 +176,21 @@ void Config::load()
     controls.steer_speed   = pt_config.get("controls.steerspeed", 3);
     controls.pedal_speed   = pt_config.get("controls.pedalspeed", 4);
     controls.rumble        = pt_config.get("controls.rumble", 1.0f);
+#ifdef PANDORY
+    // Pandory DX cabinet layout (sdl2/pandory_keys.h). The config file can still override each key.
+    controls.keyconfig[0]  = pt_config.get("controls.keyconfig.up",    pandory_default_keyconfig[0]);
+    controls.keyconfig[1]  = pt_config.get("controls.keyconfig.down",  pandory_default_keyconfig[1]);
+    controls.keyconfig[2]  = pt_config.get("controls.keyconfig.left",  pandory_default_keyconfig[2]);
+    controls.keyconfig[3]  = pt_config.get("controls.keyconfig.right", pandory_default_keyconfig[3]);
+    controls.keyconfig[4]  = pt_config.get("controls.keyconfig.acc",   pandory_default_keyconfig[4]);
+    controls.keyconfig[5]  = pt_config.get("controls.keyconfig.brake", pandory_default_keyconfig[5]);
+    controls.keyconfig[6]  = pt_config.get("controls.keyconfig.gear1", pandory_default_keyconfig[6]);
+    controls.keyconfig[7]  = pt_config.get("controls.keyconfig.gear2", pandory_default_keyconfig[7]);
+    controls.keyconfig[8]  = pt_config.get("controls.keyconfig.start", pandory_default_keyconfig[8]);
+    controls.keyconfig[9]  = pt_config.get("controls.keyconfig.coin",  pandory_default_keyconfig[9]);
+    controls.keyconfig[10] = pt_config.get("controls.keyconfig.menu",  pandory_default_keyconfig[10]);
+    controls.keyconfig[11] = pt_config.get("controls.keyconfig.view",  pandory_default_keyconfig[11]);
+#else
     controls.keyconfig[0]  = pt_config.get("controls.keyconfig.up",    273);
     controls.keyconfig[1]  = pt_config.get("controls.keyconfig.down",  274);
     controls.keyconfig[2]  = pt_config.get("controls.keyconfig.left",  276);
@@ -184,6 +203,7 @@ void Config::load()
     controls.keyconfig[9]  = pt_config.get("controls.keyconfig.coin",  53);
     controls.keyconfig[10] = pt_config.get("controls.keyconfig.menu",  286);
     controls.keyconfig[11] = pt_config.get("controls.keyconfig.view",  304);
+#endif
     controls.padconfig[0]  = pt_config.get("controls.padconfig.acc",   -1);
     controls.padconfig[1]  = pt_config.get("controls.padconfig.brake", -1);
     controls.padconfig[2]  = pt_config.get("controls.padconfig.gear1", -1);

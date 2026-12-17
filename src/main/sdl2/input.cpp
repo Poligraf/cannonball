@@ -10,6 +10,9 @@
 
 #include <iostream>
 #include <cstring>
+#ifdef PANDORY
+#include "pandory_keys.h"
+#endif
 #include <cstdlib> // abs
 #include "sdl2/input.hpp"
 
@@ -169,6 +172,10 @@ void Input::handle_key(const int key, const bool is_pressed)
     if (key == key_config[9])  keys[COIN] = is_pressed;
     if (key == key_config[10]) keys[MENU] = is_pressed;
     if (key == key_config[11]) keys[VIEWPOINT] = is_pressed;
+#ifdef PANDORY
+    // P2 Select and P2 Start also open the menu (the cabinet may have no P1 Select).
+    if (pandory_is_extra_menu_key(key)) keys[MENU] = is_pressed;
+#endif
 
     // Function keys are not redefinable
     switch (key)
